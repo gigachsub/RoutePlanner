@@ -67,7 +67,6 @@ export const getOptimalRoute = async (
 
     // Handle markdown code blocks
     if (rawText.startsWith('```') && rawText.endsWith('```')) {
-      // FIX: Corrected a typo from `raw-Text` to `rawText`.
       rawText = rawText.substring(3, rawText.length - 3).trim();
     }
     
@@ -116,5 +115,46 @@ export const getOptimalRoute = async (
         throw new Error(`最適ルートの取得に失敗しました。時間をおいて再度お試しください。`);
     }
     throw new Error("不明なエラーが発生しました。");
+  }
+};
+
+export const getAddressFromDescription = async (
+  description: string,
+  location: UserLocation | null
+): Promise<string> => {
+  const prompt = `
+    以下の場所や説明に最も一致する完全な住所を一つだけ返してください。
+    応答には、説明や前置き、マークダウン記号などを一切含めず、住所の文字列のみを含めてください。
+
+    場所の説明: "${description}"
+  `;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: prompt,
+      config: {
+        tools: [{ googleMaps: {} }],
+        toolConfig: location ? {
+          retrievalConfig: {
+            latLng: {
+              latitude: location.latitude,
+              longitude: location.longitude,
+            }
+          }
+        } : undefined,
+      },
+    });
+
+    const address = response.text.trim();
+    if (!address) {
+      throw new Error("有効な住所が見つかりませんでした。");
+    }
+
+    return address;
+
+  } catch (error) {
+    console.error("住所の検索中にエラーが発生しました:", error);
+    throw new Error(`「${description}」の住所が見つかりませんでした。より具体的な説明で再度お試しください。`);
   }
 };
