@@ -1,0 +1,7 @@
+{
+  "name": "家庭訪問ルートアプリ",
+  "description": "An application to find the optimal route for multiple home visits. Enter your destinations, and the app will generate the most efficient path using the Gemini API with Google Maps grounding.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
